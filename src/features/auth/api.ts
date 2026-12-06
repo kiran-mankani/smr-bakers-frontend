@@ -8,7 +8,12 @@ export interface SignupInput {
   phone?: string;
 }
 
+/* Password-less sign-in: a new customer without a name gets `needsName` first */
+export type LoginCodeResult = (Session & { isNewUser: boolean }) | { needsName: true };
+
 export const authApi = {
+  sendLoginCode: (email: string) => api.post<{ message: string }>("/auth/email/send-code", { email }),
+  verifyLoginCode: (body: { email: string; otp: string; name?: string }) => api.post<LoginCodeResult>("/auth/email/verify-code", body),
   signup: (body: SignupInput) => api.post<{ user: User; message: string }>("/auth/signup", body),
   verifyOtp: (body: { email: string; otp: string }) => api.post<Session>("/auth/verify-otp", body),
   login: (body: { email: string; password: string }) => api.post<Session>("/auth/login", body),

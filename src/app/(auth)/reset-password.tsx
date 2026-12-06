@@ -28,7 +28,7 @@ export default function ResetPasswordScreen() {
       {
         onSuccess: (r) => {
           toast.success(r.message);
-          router.dismissTo("/login");
+          router.dismissTo("/staff-login");
         },
       }
     );

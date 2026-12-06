@@ -47,6 +47,17 @@ export const useGoogleLogin = () =>
     onSuccess: startSession,
   });
 
+/* Customer sign-in with an emailed code (no password) */
+export const useSendLoginCode = () => useMutation({ mutationFn: authApi.sendLoginCode });
+
+export const useVerifyLoginCode = () =>
+  useMutation({
+    mutationFn: authApi.verifyLoginCode,
+    onSuccess: async (data) => {
+      if ("accessToken" in data) await startSession(data);
+    },
+  });
+
 export const useSignup = () => useMutation({ mutationFn: (body: SignupInput) => authApi.signup(body) });
 
 export const useVerifyOtp = () =>

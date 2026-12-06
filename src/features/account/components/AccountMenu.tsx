@@ -65,8 +65,13 @@ export function SessionMenu({ allowDelete = false }: { allowDelete?: boolean }) 
 
   return (
     <Card padded={false} style={{ overflow: "hidden" }}>
-      <ListItem icon="key-outline" title="Change password" onPress={() => router.push("/change-password")} />
-      <Divider />
+      {/* Customers sign in with an email code, so only staff have a password */}
+      {!allowDelete && (
+        <>
+          <ListItem icon="key-outline" title="Change password" onPress={() => router.push("/change-password")} />
+          <Divider />
+        </>
+      )}
       <ListItem icon="phone-portrait-outline" title="Sign out of all devices" onPress={() => askSignOut(true)} />
       <Divider />
       <ListItem icon="log-out-outline" title="Sign out" destructive onPress={() => askSignOut(false)} showChevron={false} />

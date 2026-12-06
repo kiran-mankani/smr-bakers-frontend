@@ -9,7 +9,7 @@ import { useDashboard, useSalesReport } from "@/features/admin/hooks";
 import { useUnreadCount } from "@/features/notifications/hooks";
 import { queryClient } from "@/api/queryClient";
 import { useCurrentUser } from "@/store/authStore";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import { formatCompactPrice, formatPrice, greeting, timeAgo } from "@/utils/format";
 import { ORDER_STATUS_META } from "@/utils/status";
 import type { OrderStatus } from "@/types/api";
@@ -35,7 +35,7 @@ export default function AdminDashboard() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl }}
+        contentContainerStyle={{ ...pageContainer(layout.maxWidth), padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />}
       >
         <View style={styles.header}>

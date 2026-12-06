@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { LogBox, View } from "react-native";
+import { LogBox, Platform, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -15,6 +15,22 @@ import { colors } from "@/theme";
 /* Harmless react-native-web dev warning when a sideways list inside the page
    is swiped on a touch screen; scrolling still works ("scrolls anyway"). */
 LogBox.ignoreLogs(["ScrollView doesn't take rejection well"]);
+
+/* Web only: thin brand scrollbars (solid navy thumb on a cream track) instead of
+   the browser's default grey ones. */
+if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("smr-scrollbars")) {
+  const style = document.createElement("style");
+  style.id = "smr-scrollbars";
+  style.textContent = `
+    * { scrollbar-width: thin; scrollbar-color: ${colors.primary} ${colors.background}; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: ${colors.background}; }
+    ::-webkit-scrollbar-thumb { background: ${colors.primary}; border-radius: 999px; border: 2px solid ${colors.background}; }
+    ::-webkit-scrollbar-thumb:hover { background: ${colors.primaryDark}; }
+    ::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+  `;
+  document.head.appendChild(style);
+}
 
 export default function RootLayout() {
   const status = useAuthStore((s) => s.status);

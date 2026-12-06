@@ -6,7 +6,7 @@ import { OrderCard } from "@/features/orders/components/OrderCard";
 import { useAdminOrders } from "@/features/admin/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout, pageContainer } from "@/theme";
 import { ORDER_FILTERS, PAYMENT_STATUS_META } from "@/utils/status";
 import type { OrderStatus, PaymentStatus } from "@/types/api";
 
@@ -53,7 +53,7 @@ export default function AdminOrdersScreen() {
         <FlatList
           data={orders}
           keyExtractor={(o) => o._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
           ListHeaderComponent={
             total !== undefined ? (
               <AppText variant="small" muted>

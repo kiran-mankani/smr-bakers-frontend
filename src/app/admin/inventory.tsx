@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import { AppImage, AppText, Badge, Button, Chip, ChipGroup, EmptyState, ErrorView, ListSkeleton, Sheet, TextField } from "@/components/ui";
 import { useAdjustStock, useInventoryLogs, useLowStock } from "@/features/admin/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import { formatDateTime } from "@/utils/format";
 import type { InventoryLog, Product } from "@/types/api";
 
@@ -50,7 +50,7 @@ function LowStockList({ onAdjust }: { onAdjust: (p: Product) => void }) {
     <FlatList
       data={q.data?.items ?? []}
       keyExtractor={(p) => p._id}
-      contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
+      contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
       ListEmptyComponent={<EmptyState icon="checkmark-done-circle-outline" title="All stocked up" message="No products are below their low-stock threshold." />}
@@ -82,7 +82,7 @@ function LogsList() {
     <FlatList
       data={flattenPages(q.data)}
       keyExtractor={(l) => l._id}
-      contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
+      contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
       refreshing={q.isRefetching && !q.isFetchingNextPage}
       onRefresh={q.refetch}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

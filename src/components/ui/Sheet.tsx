@@ -155,6 +155,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
     maxHeight: "85%",
     paddingTop: spacing.sm,
+    /* On tablets/desktop the sheet stays a comfortable width, centred */
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
   },
   handle: {
     alignSelf: "center",

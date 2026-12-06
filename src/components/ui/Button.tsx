@@ -1,7 +1,10 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, radius, spacing, typography } from "@/theme";
+import { colors, radius, shadow, spacing, typography } from "@/theme";
 import { AppText } from "./AppText";
+
+/* Pressable state incl. the web-only `hovered` flag */
+type PressState = { pressed: boolean; hovered?: boolean };
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "accent";
 type Size = "sm" | "md" | "lg";
@@ -19,19 +22,19 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const VARIANTS: Record<Variant, { bg: string; fg: string; border?: string; pressed: string }> = {
-  primary: { bg: colors.primary, fg: colors.textInverse, pressed: colors.primaryDark },
-  accent: { bg: colors.accent, fg: colors.textInverse, pressed: "#E67C00" },
-  secondary: { bg: colors.primarySoft, fg: colors.primaryDark, pressed: "#D6EEDF" },
+const VARIANTS: Record<Variant, { bg: string; fg: string; border?: string; pressed: string; raised?: boolean }> = {
+  primary: { bg: colors.primary, fg: colors.textInverse, pressed: colors.primaryDark, raised: true },
+  accent: { bg: colors.accent, fg: colors.textInverse, pressed: "#A07D48", raised: true },
+  secondary: { bg: colors.primarySoft, fg: colors.primaryDark, pressed: "#D9DCEC" },
   outline: { bg: colors.surface, fg: colors.text, border: colors.border, pressed: colors.surfaceMuted },
   ghost: { bg: "transparent", fg: colors.primary, pressed: colors.primarySoft },
   danger: { bg: colors.dangerSoft, fg: colors.danger, pressed: "#FCD4D4" },
 };
 
 const SIZES: Record<Size, { height: number; px: number; text: keyof typeof typography; icon: number }> = {
-  sm: { height: 36, px: spacing.md, text: "smallBold", icon: 16 },
-  md: { height: 48, px: spacing.lg, text: "bodyBold", icon: 18 },
-  lg: { height: 54, px: spacing.xl, text: "h3", icon: 20 },
+  sm: { height: 36, px: spacing.md + 2, text: "smallBold", icon: 16 },
+  md: { height: 48, px: spacing.xl, text: "bodyBold", icon: 18 },
+  lg: { height: 54, px: spacing.xxl, text: "h3", icon: 20 },
 };
 
 export function Button({
@@ -56,12 +59,13 @@ export function Button({
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }: PressState) => [
         styles.base,
+        v.raised && !isDisabled && shadow(1),
         {
           height: s.height,
           paddingHorizontal: s.px,
-          backgroundColor: pressed ? v.pressed : v.bg,
+          backgroundColor: pressed || hovered ? v.pressed : v.bg,
           borderColor: v.border ?? "transparent",
           borderWidth: v.border ? 1 : 0,
           opacity: isDisabled ? 0.55 : 1,
@@ -108,9 +112,9 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       hitSlop={6}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }: PressState) => [
         styles.iconBtn,
-        { width: size, height: size, backgroundColor: background, opacity: pressed ? 0.7 : 1 },
+        { width: size, height: size, backgroundColor: hovered ? colors.surfaceMuted : background, opacity: pressed ? 0.7 : 1 },
       ]}
     >
       <Ionicons name={icon} size={size * 0.5} color={color} />
@@ -136,6 +140,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   badge: {
     position: "absolute",

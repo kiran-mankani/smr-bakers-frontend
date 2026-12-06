@@ -5,7 +5,7 @@ import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { OtpInput } from "@/features/auth/components/OtpInput";
 import { useResetPassword } from "@/features/auth/hooks";
 import { getErrorMessage } from "@/api/client";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout } from "@/theme";
 import { validators } from "@/utils/validation";
 
 export default function ResetPasswordScreen() {
@@ -35,7 +35,7 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <Screen scroll background={colors.surface}>
+    <Screen scroll card maxWidth={layout.formWidth}>
       <AuthHeader icon="shield-checkmark" title="Reset password" subtitle={`Enter the code sent to ${email} and choose a new password.`} />
       {!!reset.error && <Banner tone="danger" message={getErrorMessage(reset.error)} style={{ marginBottom: spacing.lg }} />}
 

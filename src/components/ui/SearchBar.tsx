@@ -14,15 +14,21 @@ interface Props extends Omit<TextInputProps, "style"> {
 export function SearchBar({ value, onChangeText, onPressFake, placeholder = "Search products", style, ...rest }: Props) {
   if (onPressFake) {
     return (
-      <Pressable onPress={onPressFake} style={[styles.bar, style]} accessibilityRole="search">
-        <Ionicons name="search" size={18} color={colors.textMuted} />
-        <AppText color={colors.textMuted}>{placeholder}</AppText>
+      <Pressable
+        onPress={onPressFake}
+        style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.bar, hovered && { borderColor: "#D9CDB4" }, style]}
+        accessibilityRole="search"
+      >
+        <Ionicons name="search" size={18} color={colors.primary} />
+        <AppText color={colors.textMuted} numberOfLines={1} style={{ flex: 1 }}>
+          {placeholder}
+        </AppText>
       </Pressable>
     );
   }
   return (
     <View style={[styles.bar, style]}>
-      <Ionicons name="search" size={18} color={colors.textMuted} />
+      <Ionicons name="search" size={18} color={colors.primary} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -47,12 +53,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    height: 46,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    height: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  input: { flex: 1, ...typography.body, color: colors.text, paddingVertical: 0 },
+  input: { flex: 1, ...typography.body, color: colors.text, paddingVertical: 0, outlineStyle: "none" } as object,
 });

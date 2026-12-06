@@ -3,18 +3,21 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { AppText, Card, Divider, ListItem } from "@/components/ui";
+import { MenuButton } from "@/components/common/MenuDrawer";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { SignInPrompt } from "@/components/common/SignInPrompt";
 import { ProfileHeader, SessionMenu } from "@/features/account/components/AccountMenu";
 import { useWishlist } from "@/features/cart/hooks";
 import { useUnreadCount } from "@/features/notifications/hooks";
 import { useCurrentUser, useIsAuthenticated } from "@/store/authStore";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout, pageContainer } from "@/theme";
 
 export default function AccountScreen() {
   const isAuthed = useIsAuthenticated();
   const user = useCurrentUser();
   const wishlist = useWishlist();
   const unread = useUnreadCount();
+  const { isTablet } = useBreakpoint();
 
   if (!isAuthed) {
     return (
@@ -26,8 +29,11 @@ export default function AccountScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
-        <AppText variant="h1">Account</AppText>
+      <ScrollView contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.lg }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          {!isTablet && <MenuButton />}
+          <AppText variant="h1">Account</AppText>
+        </View>
         <Card>
           <ProfileHeader />
         </Card>

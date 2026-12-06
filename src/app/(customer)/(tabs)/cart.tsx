@@ -57,7 +57,7 @@ export default function CartScreen() {
       <EmptyState
         icon="cart-outline"
         title="Your cart is empty"
-        message="Browse fresh groceries and add your favourites."
+        message="Browse fresh bakes & sweets and add your favourites."
         actionLabel="Start shopping"
         onAction={() => router.navigate("/")}
       />

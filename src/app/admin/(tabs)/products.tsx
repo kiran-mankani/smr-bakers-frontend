@@ -5,7 +5,7 @@ import { AppImage, AppText, Badge, ChipGroup, EmptyState, ErrorView, ListSkeleto
 import { Fab } from "@/features/admin/components/StatCard";
 import { flattenPages, useInfiniteProducts } from "@/features/catalog/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { colors, radius, shadow, spacing } from "@/theme";
+import { colors, radius, shadow, spacing, layout, pageContainer } from "@/theme";
 import { formatPrice, formatUnit } from "@/utils/format";
 import type { Product, RecordStatus } from "@/types/api";
 
@@ -37,7 +37,7 @@ export default function AdminProductsScreen() {
         <FlatList
           data={products}
           keyExtractor={(p) => p._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, paddingBottom: 100, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.sm, paddingBottom: 100, flexGrow: 1 }}
           renderItem={({ item }) => <ProductRow product={item} />}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}

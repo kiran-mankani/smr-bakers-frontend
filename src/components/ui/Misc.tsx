@@ -24,7 +24,12 @@ export function SectionHeader({
 }) {
   return (
     <View style={[styles.sectionHeader, style]}>
-      <AppText variant="h2">{title}</AppText>
+      <View style={styles.sectionTitle}>
+        <View style={styles.sectionBar} />
+        <AppText variant="h2" style={{ flexShrink: 1 }} numberOfLines={1}>
+          {title}
+        </AppText>
+      </View>
       {!!actionLabel && (
         <Pressable onPress={onAction} hitSlop={8} style={styles.sectionAction}>
           <AppText variant="smallBold" color={colors.primary}>
@@ -62,7 +67,10 @@ export function ListItem({
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [styles.listItem, pressed && { backgroundColor: colors.surfaceMuted }]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        styles.listItem,
+        (pressed || hovered) && { backgroundColor: colors.surfaceMuted },
+      ]}
     >
       {icon && (
         <View style={[styles.listIcon, { backgroundColor: destructive ? colors.dangerSoft : iconBackground }]}>
@@ -282,17 +290,27 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: spacing.md,
   },
-  sectionAction: { flexDirection: "row", alignItems: "center", gap: 2 },
+  sectionTitle: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexShrink: 1 },
+  sectionBar: { width: 4, height: 18, borderRadius: 2, backgroundColor: colors.accent },
+  sectionAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
   listItem: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.md + 2,
     paddingHorizontal: spacing.lg,
   },
   listIcon: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",

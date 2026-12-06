@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppText, Card, Divider, ListItem } from "@/components/ui";
 import { ProfileHeader, SessionMenu } from "@/features/account/components/AccountMenu";
 import { useDashboard } from "@/features/admin/hooks";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout, pageContainer } from "@/theme";
 
 export default function AdminMoreScreen() {
   const totals = useDashboard().data?.totals;
@@ -12,7 +12,7 @@ export default function AdminMoreScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
+      <ScrollView contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.lg }}>
         <AppText variant="h1">Manage store</AppText>
         <Card>
           <ProfileHeader />

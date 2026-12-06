@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppImage, AppText, Badge, EmptyState, ErrorView, ListSkeleton } from "@/components/ui";
 import { Fab } from "@/features/admin/components/StatCard";
 import { useCategories } from "@/features/catalog/hooks";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import type { Category } from "@/types/api";
 
 export default function AdminCategoriesScreen() {
@@ -24,7 +24,7 @@ export default function AdminCategoriesScreen() {
       <SectionList
         sections={sections}
         keyExtractor={(c) => c._id}
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 100, flexGrow: 1 }}
+        contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, paddingBottom: 100, flexGrow: 1 }}
         refreshing={q.isRefetching}
         onRefresh={q.refetch}
         stickySectionHeadersEnabled={false}

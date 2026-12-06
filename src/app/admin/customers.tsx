@@ -6,7 +6,7 @@ import { AppText, Avatar, Badge, ChipGroup, EmptyState, ErrorView, ListSkeleton,
 import { useAdminUsers } from "@/features/admin/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import { formatDate } from "@/utils/format";
 
 const FILTERS = [
@@ -35,7 +35,7 @@ export default function CustomersScreen() {
         <FlatList
           data={flattenPages(q.data)}
           keyExtractor={(u) => u._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

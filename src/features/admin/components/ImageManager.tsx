@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   image: { width: "100%", height: "100%" },
   add: { borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary, alignItems: "center", justifyContent: "center", gap: 2, backgroundColor: colors.primarySoft },
   remove: { position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
-  cover: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "rgba(15,157,88,0.85)", alignItems: "center", paddingVertical: 2 },
+  cover: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "rgba(31,42,92,0.85)", alignItems: "center", paddingVertical: 2 },
 });

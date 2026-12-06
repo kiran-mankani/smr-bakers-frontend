@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.xxl,
     alignItems: "center",
     gap: spacing.sm,

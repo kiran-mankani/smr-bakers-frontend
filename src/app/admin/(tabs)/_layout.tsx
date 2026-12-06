@@ -1,11 +1,15 @@
 import { Tabs } from "expo-router";
 import { tabBarOptions, tabIcon } from "@/components/common/navigation";
+import { responsiveTabBar, useIsWide } from "@/components/common/SideTabBar";
 import { useDashboard } from "@/features/admin/hooks";
 
+const TabBar = responsiveTabBar({ title: "SMR Bakers", subtitle: "Admin panel" });
+
 export default function AdminTabs() {
+  const wide = useIsWide();
   const pending = useDashboard().data?.totals.orderCounts.pending ?? 0;
   return (
-    <Tabs screenOptions={tabBarOptions}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ ...tabBarOptions, tabBarPosition: wide ? "left" : "bottom" }}>
       <Tabs.Screen name="index" options={{ title: "Dashboard", headerShown: false, tabBarIcon: tabIcon("speedometer-outline", "speedometer") }} />
       <Tabs.Screen
         name="orders"

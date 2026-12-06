@@ -2,23 +2,16 @@ import { useLayoutEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { AppText, Chip, EmptyState, ErrorView, ProductGridSkeleton, SearchBar, SelectSheet } from "@/components/ui";
+import { AppText, Chip, EmptyState, ErrorView, ListSkeleton, SearchBar, SelectSheet } from "@/components/ui";
+import { PRODUCT_SORTS } from "@/features/catalog/sorts";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { flattenPages, useInfiniteProducts } from "@/features/catalog/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { SHOW_SCROLLBAR, useProductGrid } from "@/hooks/useProductGrid";
-import { colors, radius, spacing } from "@/theme";
+import { SHOW_SCROLLBAR } from "@/hooks/useProductGrid";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import type { ProductSort } from "@/types/api";
 
-const SORTS: { label: string; value: ProductSort }[] = [
-  { label: "Relevance / newest", value: "newest" },
-  { label: "Best selling", value: "popular" },
-  { label: "Price: low to high", value: "price_asc" },
-  { label: "Price: high to low", value: "price_desc" },
-  { label: "Biggest discount", value: "discount" },
-  { label: "Top rated", value: "rating" },
-  { label: "Name A–Z", value: "name" },
-];
+const SORTS = PRODUCT_SORTS;
 
 /* Search + browse. Params: category, title, search, sort, onSale, featured, focus */
 export default function ProductsScreen() {
@@ -57,7 +50,6 @@ export default function ProductsScreen() {
   );
 
   const q = useInfiniteProducts(query);
-  const grid = useProductGrid({ padding: spacing.lg * 2, gap: spacing.md });
   const products = flattenPages(q.data);
   const total = q.data?.pages[0]?.pagination.total ?? 0;
 
@@ -81,12 +73,8 @@ export default function ProductsScreen() {
         <FlatList
           data={products}
           keyExtractor={(p) => p._id}
-          key={`cols-${grid.columns}`}
-          onLayout={grid.onLayout}
-          numColumns={grid.columns}
-          columnWrapperStyle={{ gap: spacing.md }}
           showsVerticalScrollIndicator={SHOW_SCROLLBAR}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
           keyboardDismissMode="on-drag"
           ListHeaderComponent={
             q.data ? (
@@ -96,14 +84,14 @@ export default function ProductsScreen() {
               </AppText>
             ) : null
           }
-          renderItem={({ item }) => <ProductCard product={item} style={grid.itemStyle} />}
+          renderItem={({ item }) => <ProductCard product={item} variant="row" />}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
           onEndReachedThreshold={0.4}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}
           ListEmptyComponent={
             q.isLoading ? (
-              <ProductGridSkeleton />
+              <ListSkeleton rows={5} />
             ) : (
               <EmptyState
                 icon="search-outline"

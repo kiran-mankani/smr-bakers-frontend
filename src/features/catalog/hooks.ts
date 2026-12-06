@@ -59,3 +59,10 @@ export const useAddReview = (productId: string) =>
 
 /* Flatten infinite pages */
 export const flattenPages = <T>(data?: { pages: { items: T[] }[] }) => data?.pages.flatMap((p) => p.items) ?? [];
+
+/* Picture for a category tile: its own image, else the photo of its most
+   popular product (one tiny cached request per category). */
+export const useCategoryCover = (category: { image?: string; slug: string }) => {
+  const fallback = useProducts({ category: category.slug, sort: "popular", limit: 1 }, !category.image);
+  return category.image || fallback.data?.items[0]?.images[0] || "";
+};

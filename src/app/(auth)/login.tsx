@@ -6,7 +6,7 @@ import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { ContinueWithGoogle } from "@/features/auth/components/ContinueWithGoogle";
 import { useLogin, useResendOtp } from "@/features/auth/hooks";
 import { ApiError, getErrorMessage } from "@/api/client";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout } from "@/theme";
 import { hasErrors, validate, validators, type Errors } from "@/utils/validation";
 
 export default function LoginScreen() {
@@ -34,8 +34,8 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen scroll background={colors.surface}>
-      <AuthHeader title="Welcome back" subtitle="Sign in to order fresh groceries delivered to your door." />
+    <Screen scroll card maxWidth={layout.formWidth}>
+      <AuthHeader title="Welcome back" subtitle="Sign in to order fresh bakes & sweets, delivered to your door." />
 
       {!!login.error && (
         <Banner

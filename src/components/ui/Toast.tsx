@@ -34,7 +34,7 @@ export const toast = {
 const TONES: Record<Tone, { bg: string; icon: keyof typeof Ionicons.glyphMap }> = {
   success: { bg: "#065F46", icon: "checkmark-circle" },
   error: { bg: "#991B1B", icon: "alert-circle" },
-  info: { bg: "#1F2937", icon: "information-circle" },
+  info: { bg: "#1F2A5C", icon: "information-circle" },
 };
 
 export function ToastHost() {

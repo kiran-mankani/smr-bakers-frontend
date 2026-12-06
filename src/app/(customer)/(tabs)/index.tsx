@@ -1,19 +1,21 @@
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { AppText, IconButton, SearchBar, SectionHeader, Skeleton } from "@/components/ui";
-import { CategoryTile } from "@/features/catalog/components/CategoryTile";
-import { ProductCard } from "@/features/catalog/components/ProductCard";
-import { ProductRail } from "@/features/catalog/components/ProductRail";
-import { useCategoryTree, useProducts, useStoreConfig } from "@/features/catalog/hooks";
+import { BrandMark } from "@/components/common/BrandMark";
+import { MenuButton } from "@/components/common/MenuDrawer";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { CategoryGrid } from "@/features/catalog/components/CategoryCard";
+import { useCategoryTree, useStoreConfig } from "@/features/catalog/hooks";
 import { useUnreadCount } from "@/features/notifications/hooks";
 import { queryClient } from "@/api/queryClient";
 import { useCurrentUser, useIsAuthenticated } from "@/store/authStore";
-import { SHOW_SCROLLBAR, useProductGrid } from "@/hooks/useProductGrid";
-import { colors, radius, shadow, spacing } from "@/theme";
+import { SHOW_SCROLLBAR } from "@/hooks/useProductGrid";
+import { colors, radius, shadow, spacing, layout, pageContainer } from "@/theme";
 import { formatPrice, greeting } from "@/utils/format";
+import type { Category } from "@/types/api";
 
 export default function HomeScreen() {
   const user = useCurrentUser();
@@ -23,13 +25,12 @@ export default function HomeScreen() {
 
   const config = useStoreConfig();
   const categories = useCategoryTree();
-  const deals = useProducts({ onSale: true, sort: "discount", limit: 10, inStock: true });
-  const featured = useProducts({ featured: true, limit: 8 });
-  const popular = useProducts({ sort: "popular", limit: 10, inStock: true });
-  const fresh = useProducts({ sort: "newest", limit: 10 });
-  const grid = useProductGrid({ chrome: spacing.lg * 2, gap: spacing.md });
+  const { isTablet } = useBreakpoint();
 
   const defaultAddress = user?.addresses?.find((a) => a.isDefault) ?? user?.addresses?.[0];
+
+  /* Opens the category page (side rail + products with prices, sort & filters) */
+  const openCategory = (c: Category) => router.navigate({ pathname: "/categories", params: { category: c.slug } });
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -41,11 +42,14 @@ export default function HomeScreen() {
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
         showsVerticalScrollIndicator={SHOW_SCROLLBAR}
-        contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+        contentContainerStyle={{ ...pageContainer(layout.maxWidth), paddingBottom: spacing.xxxl }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />}
       >
         {/* Header */}
         <View style={styles.header}>
+          {/* The sidebar already shows the brand on wide screens */}
+          {!isTablet && <MenuButton />}
+          {!isTablet && <BrandMark size={40} showText={false} />}
           <View style={{ flex: 1 }}>
             <AppText variant="small" muted>
               {greeting()}
@@ -76,86 +80,63 @@ export default function HomeScreen() {
         </View>
 
         {/* Promo banner */}
-        <View style={[styles.banner, shadow(2)]}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <AppText variant="caption" color="#C8F0D9" style={{ fontWeight: "700", letterSpacing: 1 }}>
-              {config.data?.storeName?.toUpperCase() ?? "FRESH DAILY"}
-            </AppText>
-            <AppText variant="h2" color={colors.textInverse}>
+        <View style={[styles.banner, shadow(2), isTablet && styles.bannerWide]}>
+          {/* Decorative rings, echoing the round SMR seal */}
+          <View pointerEvents="none" style={[styles.ring, { width: 220, height: 220, right: -60, top: -70 }]} />
+          <View pointerEvents="none" style={[styles.ring, { width: 140, height: 140, right: 40, bottom: -80, opacity: 0.5 }]} />
+          <View style={{ flex: 1, gap: spacing.xs + 2, maxWidth: 520 }}>
+            <View style={styles.eyebrow}>
+              <Ionicons name="sparkles" size={12} color={colors.primary} />
+              <AppText variant="caption" color={colors.primary} style={{ fontWeight: "800", letterSpacing: 1 }}>
+                {config.data?.storeName?.toUpperCase() ?? "FRESH DAILY"}
+              </AppText>
+            </View>
+            <AppText variant={isTablet ? "display" : "h2"} color={colors.textInverse}>
               Free delivery on orders above {formatPrice(config.data?.freeDeliveryThreshold ?? 3000)}
             </AppText>
-            <Pressable onPress={() => router.push({ pathname: "/products", params: { onSale: "1", title: "Deals" } })} style={styles.bannerCta}>
+            <AppText variant="small" color={colors.cream} style={{ opacity: 0.85 }}>
+              Freshly baked every morning — cakes, breads & sweets.
+            </AppText>
+            <Pressable onPress={() => router.navigate("/categories")} style={styles.bannerCta}>
               <AppText variant="smallBold" color={colors.primaryDark}>
-                Shop deals
+                Explore categories
               </AppText>
               <Ionicons name="arrow-forward" size={14} color={colors.primaryDark} />
             </Pressable>
           </View>
-          <Ionicons name="bicycle" size={84} color="rgba(255,255,255,0.25)" style={{ position: "absolute", right: 8, bottom: 4 }} />
+          <Ionicons
+            name="bicycle"
+            size={isTablet ? 120 : 84}
+            color="rgba(242,232,213,0.22)"
+            style={{ position: "absolute", right: isTablet ? 40 : 8, bottom: isTablet ? 20 : 4 }}
+          />
         </View>
 
         {/* Categories */}
         <View style={{ marginTop: spacing.xxl }}>
-          <SectionHeader title="Shop by category" actionLabel="See all" onAction={() => router.push("/categories")} style={{ paddingHorizontal: spacing.lg }} />
-          {categories.isLoading ? (
-            <View style={{ flexDirection: "row", gap: spacing.md, paddingHorizontal: spacing.lg }}>
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} width={72} height={96} rounded={radius.lg} />
-              ))}
-            </View>
-          ) : (
-            <FlatList
-              horizontal
-              data={categories.data ?? []}
-              keyExtractor={(c) => c._id}
-              showsHorizontalScrollIndicator={SHOW_SCROLLBAR}
-              contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: spacing.xs, paddingBottom: SHOW_SCROLLBAR ? spacing.sm : 0 }}
-              renderItem={({ item, index }) => (
-                <CategoryTile
-                  category={item}
-                  index={index}
-                  onPress={() => router.push({ pathname: "/products", params: { category: item.slug, title: item.name } })}
-                />
-              )}
-            />
-          )}
+          <SectionHeader title="Shop by category" actionLabel="See all" onAction={() => router.navigate("/categories")} style={{ paddingHorizontal: spacing.lg }} />
+          <View style={{ paddingHorizontal: spacing.lg }}>
+            {categories.isLoading ? (
+              <View style={styles.skeletonRow}>
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} height={150} rounded={radius.lg} style={{ flex: 1 }} />
+                ))}
+              </View>
+            ) : (
+              <CategoryGrid categories={categories.data ?? []} onOpen={openCategory} />
+            )}
+          </View>
         </View>
 
-        <ProductRail
-          title="🔥 Today's deals"
-          products={deals.data?.items}
-          loading={deals.isLoading}
-          onSeeAll={() => router.push({ pathname: "/products", params: { onSale: "1", title: "Deals" } })}
-        />
-
-        <ProductRail
-          title="Best sellers"
-          products={popular.data?.items}
-          loading={popular.isLoading}
-          onSeeAll={() => router.push({ pathname: "/products", params: { sort: "popular", title: "Best sellers" } })}
-        />
-
-        {!!featured.data?.items.length && (
-          <View style={{ marginTop: spacing.xxl, paddingHorizontal: spacing.lg }}>
-            <SectionHeader
-              title="Featured picks"
-              actionLabel="See all"
-              onAction={() => router.push({ pathname: "/products", params: { featured: "1", title: "Featured" } })}
-            />
-            <View style={styles.grid} onLayout={grid.onLayout}>
-              {featured.data.items.map((p) => (
-                <ProductCard key={p._id} product={p} style={{ width: grid.cardWidth }} />
-              ))}
+        {/* One section per category that has sub-categories, like aisles in the shop */}
+        {(categories.data ?? [])
+          .filter((c) => !!c.children?.length)
+          .map((parent) => (
+            <View key={parent._id} style={{ marginTop: spacing.xxl, paddingHorizontal: spacing.lg }}>
+              <SectionHeader title={parent.name} actionLabel="See all" onAction={() => openCategory(parent)} />
+              <CategoryGrid categories={parent.children ?? []} onOpen={openCategory} />
             </View>
-          </View>
-        )}
-
-        <ProductRail
-          title="New arrivals"
-          products={fresh.data?.items}
-          loading={fresh.isLoading}
-          onSeeAll={() => router.push({ pathname: "/products", params: { sort: "newest", title: "New arrivals" } })}
-        />
+          ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -178,18 +159,37 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     backgroundColor: colors.primary,
     overflow: "hidden",
-    minHeight: 140,
+    minHeight: 160,
+    justifyContent: "center",
+  },
+  bannerWide: { padding: spacing.xxxl, minHeight: 220 },
+  ring: {
+    position: "absolute",
+    borderRadius: 999,
+    borderWidth: 18,
+    borderColor: "rgba(242,232,213,0.08)",
+  },
+  eyebrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    backgroundColor: colors.cream,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    marginBottom: spacing.xs,
   },
   bannerCta: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     alignSelf: "flex-start",
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
+    backgroundColor: colors.cream,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
     borderRadius: radius.pill,
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
   },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  skeletonRow: { flexDirection: "row", gap: spacing.md },
 });

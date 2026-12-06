@@ -21,15 +21,18 @@ export function StatCard({
   onPress?: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.card, shadow(1), pressed && { opacity: 0.9 }]}>
-      <View style={[styles.icon, { backgroundColor: background }]}>
-        <Ionicons name={icon} size={18} color={color} />
+    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.card, shadow(hovered ? 2 : 1), hovered && styles.cardHover, pressed && { opacity: 0.9 }]}
+    >
+      <View style={styles.top}>
+        <AppText variant="smallBold" muted numberOfLines={1} style={{ flex: 1 }}>
+          {label}
+        </AppText>
+        <View style={[styles.icon, { backgroundColor: background }]}>
+          <Ionicons name={icon} size={18} color={color} />
+        </View>
       </View>
-      <AppText variant="h2" numberOfLines={1} adjustsFontSizeToFit>
+      <AppText variant="h1" numberOfLines={1} adjustsFontSizeToFit>
         {value}
-      </AppText>
-      <AppText variant="small" muted numberOfLines={1}>
-        {label}
       </AppText>
       {!!sub && (
         <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
@@ -58,8 +61,13 @@ export function AlertRow({
 }) {
   if (!count) return null;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.alert, { backgroundColor: background }, pressed && { opacity: 0.85 }]}>
-      <Ionicons name={icon} size={20} color={color} />
+    <Pressable
+      onPress={onPress}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.alert, { borderLeftColor: color }, hovered && { backgroundColor: background }, pressed && { opacity: 0.85 }]}
+    >
+      <View style={[styles.alertIcon, { backgroundColor: background }]}>
+        <Ionicons name={icon} size={18} color={color} />
+      </View>
       <AppText variant="bodyBold" style={{ flex: 1 }}>
         {count} {label}
       </AppText>
@@ -83,15 +91,30 @@ export function Fab({ icon = "add", label, onPress }: { icon?: keyof typeof Ioni
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
-    minWidth: "45%",
+    flexGrow: 1,
+    flexBasis: 150,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.lg,
-    gap: 2,
+    gap: spacing.xs,
   },
-  icon: { width: 34, height: 34, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
-  alert: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.md },
+  cardHover: { borderColor: "#D9CDB4" },
+  top: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
+  icon: { width: 36, height: 36, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  alert: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderLeftWidth: 4,
+  },
+  alertIcon: { width: 34, height: 34, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   fab: {
     position: "absolute",
     right: spacing.lg,

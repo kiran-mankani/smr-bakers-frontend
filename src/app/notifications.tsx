@@ -6,7 +6,7 @@ import { AppText, EmptyState, ErrorView, ListSkeleton, confirm } from "@/compone
 import { flattenPages } from "@/features/catalog/hooks";
 import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "@/features/notifications/hooks";
 import { openNotificationTarget } from "@/features/notifications/push";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import { timeAgo } from "@/utils/format";
 import type { AppNotification, NotificationType } from "@/types/api";
 
@@ -53,7 +53,7 @@ export default function NotificationsScreen() {
     <FlatList
       data={flattenPages(q.data)}
       keyExtractor={(n) => n._id}
-      contentContainerStyle={{ flexGrow: 1, paddingVertical: spacing.sm }}
+      contentContainerStyle={{ ...pageContainer(layout.readableWidth), flexGrow: 1, paddingVertical: spacing.sm }}
       refreshing={q.isRefetching && !q.isFetchingNextPage}
       onRefresh={q.refetch}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

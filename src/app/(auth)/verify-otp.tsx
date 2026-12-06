@@ -7,7 +7,7 @@ import { OtpInput } from "@/features/auth/components/OtpInput";
 import { useCountdown } from "@/features/auth/useCountdown";
 import { useResendOtp, useVerifyOtp } from "@/features/auth/hooks";
 import { getErrorMessage } from "@/api/client";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout } from "@/theme";
 
 export default function VerifyOtpScreen() {
   const { email = "" } = useLocalSearchParams<{ email: string }>();
@@ -21,7 +21,7 @@ export default function VerifyOtpScreen() {
   };
 
   return (
-    <Screen scroll background={colors.surface}>
+    <Screen scroll card maxWidth={layout.formWidth}>
       <AuthHeader icon="mail-open" title="Check your email" subtitle={`Enter the 6-digit code we sent to ${email}`} />
 
       {!!verify.error && <Banner tone="danger" message={getErrorMessage(verify.error)} style={{ marginBottom: spacing.lg }} />}

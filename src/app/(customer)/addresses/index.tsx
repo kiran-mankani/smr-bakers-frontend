@@ -5,7 +5,7 @@ import { AppText, Button, confirm, EmptyState, ErrorView, ListSkeleton, StickyFo
 import { AddressCard } from "@/features/account/components/AddressCard";
 import { useAddresses, useDeleteAddress, useSetDefaultAddress } from "@/features/account/hooks";
 import { getErrorMessage } from "@/api/client";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import type { Address } from "@/types/api";
 
 const MAX_ADDRESSES = 5;
@@ -37,7 +37,7 @@ export default function AddressesScreen() {
       <FlatList
         data={list}
         keyExtractor={(a) => a._id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+        contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
         renderItem={({ item }) => (
           <AddressCard
             address={item}

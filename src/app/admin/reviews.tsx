@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { AppImage, AppText, Badge, Button, Card, ChipGroup, EmptyState, ErrorView, ListSkeleton, Stars } from "@/components/ui";
 import { useAdminReviews, useSetReviewVisibility } from "@/features/admin/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, layout, pageContainer } from "@/theme";
 import { timeAgo } from "@/utils/format";
 
 const FILTERS = [
@@ -31,7 +31,7 @@ export default function AdminReviewsScreen() {
         <FlatList
           data={flattenPages(q.data)}
           keyExtractor={(r) => r._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

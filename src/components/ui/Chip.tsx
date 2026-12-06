@@ -24,9 +24,10 @@ export function Chip({ label, selected, onPress, icon, count, style, onLayout }:
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.x) : undefined}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.chip,
         selected ? styles.selected : styles.idle,
+        !selected && hovered && { borderColor: colors.primary },
         pressed && { opacity: 0.8 },
         style,
       ]}

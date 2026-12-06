@@ -10,7 +10,8 @@ import { ProductRail } from "@/features/catalog/components/ProductRail";
 import { ReviewsSection } from "@/features/catalog/components/ReviewsSection";
 import { useProduct, useRelatedProducts } from "@/features/catalog/hooks";
 import { useAddToCart, useCartQuantities, useToggleWishlist } from "@/features/cart/hooks";
-import { colors, radius, spacing } from "@/theme";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { colors, radius, spacing, pageContainer } from "@/theme";
 import { formatUnit } from "@/utils/format";
 import type { Product } from "@/types/api";
 import { SHOW_SCROLLBAR } from "@/hooks/useProductGrid";
@@ -19,6 +20,7 @@ export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { isTablet } = useBreakpoint();
   const { data: product, isLoading, error, refetch } = useProduct(id);
   const related = useRelatedProducts(id);
   const addToCart = useAddToCart();
@@ -39,9 +41,13 @@ export default function ProductDetailScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 44, paddingBottom: spacing.xxxl }} showsVerticalScrollIndicator={SHOW_SCROLLBAR}>
-        <ImageCarousel images={product.images} />
+        <View style={[pageContainer(), isTablet && styles.split]}>
+        <View style={isTablet ? styles.mediaCol : undefined}>
+          <ImageCarousel images={product.images} height={isTablet ? 460 : 340} />
+        </View>
 
-        <View style={styles.info}>
+        <View style={isTablet ? styles.infoCol : undefined}>
+        <View style={[styles.info, isTablet && styles.infoWide]}>
           <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
             {category && <Badge label={category.name} color={colors.textSecondary} background={colors.surfaceMuted} />}
             {product.discount > 0 && <Badge label={`${Math.round(product.discount)}% OFF`} color={colors.textInverse} background={colors.accent} />}
@@ -105,8 +111,12 @@ export default function ProductDetailScreen() {
 
           <ReviewsSection product={product} />
         </View>
+        </View>
+        </View>
 
-        <ProductRail title="You may also like" products={related.data} loading={related.isLoading} />
+        <View style={pageContainer()}>
+          <ProductRail title="You may also like" products={related.data} loading={related.isLoading} />
+        </View>
       </ScrollView>
 
       <StickyFooter>
@@ -150,10 +160,16 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
   },
+  split: { flexDirection: "row", alignItems: "flex-start", gap: spacing.xxl, paddingHorizontal: spacing.xxl, paddingTop: spacing.lg },
+  mediaCol: { flex: 1, borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.border },
+  infoCol: { flex: 1, minWidth: 0 },
+  infoWide: { borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, marginHorizontal: spacing.lg, padding: spacing.xxl },
   perks: {
     flexDirection: "row",
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingVertical: spacing.md,
   },
   perk: { flex: 1, alignItems: "center", gap: 4 },

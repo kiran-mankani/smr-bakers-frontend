@@ -2,26 +2,27 @@ import { Platform, type TextStyle, type ViewStyle } from "react-native";
 
 /* =====================================================================
    Design tokens — the single source of truth for the app's look.
-   Fresh-grocery palette: green primary, warm orange accent.
+   SMR brand palette (from the packaging): deep navy primary, cream/gold accent.
    ===================================================================== */
 
 export const colors = {
-  primary: "#0F9D58",
-  primaryDark: "#0B7A44",
-  primarySoft: "#E8F5EE",
-  accent: "#FF8A00",
-  accentSoft: "#FFF3E0",
+  primary: "#1F2A5C",
+  primaryDark: "#141C40",
+  primarySoft: "#E9EBF5",
+  accent: "#B8935A",
+  accentSoft: "#F6EEDF",
 
-  background: "#F6F7F9",
+  background: "#FAF7F1",
   surface: "#FFFFFF",
-  surfaceMuted: "#F1F3F5",
-  border: "#E6E8EC",
-  overlay: "rgba(17, 24, 39, 0.45)",
+  surfaceMuted: "#F3EFE6",
+  border: "#E8E2D5",
+  overlay: "rgba(20, 28, 64, 0.5)",
 
-  text: "#111827",
-  textSecondary: "#4B5563",
-  textMuted: "#9CA3AF",
+  text: "#151B3B",
+  textSecondary: "#4A5072",
+  textMuted: "#9A9CAE",
   textInverse: "#FFFFFF",
+  cream: "#F2E8D5",
 
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -52,26 +53,40 @@ export const radius = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
+  xl: 24,
   pill: 999,
 } as const;
 
-const font = (size: number, weight: TextStyle["fontWeight"], lineHeight?: number): TextStyle => ({
+/* Page widths: content is centred and capped on tablets / desktop so lines
+   and forms never stretch across a wide browser window. */
+export const layout = {
+  breakpoints: { tablet: 768, desktop: 1100 },
+  maxWidth: 1200,
+  readableWidth: 820,
+  formWidth: 520,
+} as const;
+
+/* Spread into a ScrollView/FlatList contentContainerStyle to centre a page */
+export const pageContainer = (maxWidth: number = layout.maxWidth) =>
+  ({ width: "100%", maxWidth, alignSelf: "center" }) as const;
+
+const font = (size: number, weight: TextStyle["fontWeight"], letterSpacing = 0, lineHeight?: number): TextStyle => ({
   fontSize: size,
   fontWeight: weight,
+  letterSpacing,
   lineHeight: lineHeight ?? Math.round(size * 1.35),
 });
 
 export const typography = {
-  display: font(28, "800"),
-  h1: font(22, "800"),
-  h2: font(18, "700"),
-  h3: font(16, "700"),
+  display: font(30, "800", -0.6),
+  h1: font(24, "800", -0.4),
+  h2: font(19, "700", -0.2),
+  h3: font(16, "700", -0.1),
   body: font(15, "400"),
   bodyBold: font(15, "600"),
   small: font(13, "400"),
   smallBold: font(13, "600"),
-  caption: font(11, "500"),
+  caption: font(11, "500", 0.1),
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
@@ -80,12 +95,12 @@ export const shadow = (level: 1 | 2 | 3 = 1): ViewStyle =>
   Platform.select<ViewStyle>({
     android: { elevation: level * 2 },
     default: {
-      shadowColor: "#0F172A",
-      shadowOpacity: 0.06 + level * 0.02,
-      shadowRadius: 4 + level * 4,
-      shadowOffset: { width: 0, height: level * 2 },
+      shadowColor: "#141C40",
+      shadowOpacity: 0.04 + level * 0.025,
+      shadowRadius: 6 + level * 6,
+      shadowOffset: { width: 0, height: 2 + level * 2 },
     },
   }) as ViewStyle;
 
-export const theme = { colors, spacing, radius, typography, shadow };
+export const theme = { colors, spacing, radius, typography, shadow, layout };
 export default theme;

@@ -4,7 +4,7 @@ import { Banner, Button, Screen, TextField } from "@/components/ui";
 import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { useForgotPassword } from "@/features/auth/hooks";
 import { getErrorMessage } from "@/api/client";
-import { colors, spacing } from "@/theme";
+import { spacing, layout } from "@/theme";
 import { validators } from "@/utils/validation";
 
 export default function ForgotPasswordScreen() {
@@ -23,7 +23,7 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <Screen scroll background={colors.surface}>
+    <Screen scroll card maxWidth={layout.formWidth}>
       <AuthHeader icon="key" title="Forgot password?" subtitle="Enter your account email and we'll send you a code to reset it." />
       {!!forgot.error && <Banner tone="danger" message={getErrorMessage(forgot.error)} style={{ marginBottom: spacing.lg }} />}
       <TextField

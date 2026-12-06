@@ -7,7 +7,7 @@ import { OrderCard } from "@/features/orders/components/OrderCard";
 import { useMyOrders } from "@/features/orders/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
 import { useIsAuthenticated } from "@/store/authStore";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout, pageContainer } from "@/theme";
 import { ORDER_FILTERS } from "@/utils/status";
 import type { OrderStatus } from "@/types/api";
 
@@ -31,7 +31,7 @@ export default function OrdersScreen() {
         <FlatList
           data={orders}
           keyExtractor={(o) => o._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
           renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: "/order/[id]", params: { id: item._id } })} />}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}

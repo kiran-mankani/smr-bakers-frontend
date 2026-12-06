@@ -53,7 +53,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
     await Notifications.setNotificationChannelAsync("default", {
       name: "Orders & offers",
       importance: Notifications.AndroidImportance.HIGH,
-      lightColor: "#0F9D58",
+      lightColor: "#1F2A5C",
     });
   }
 

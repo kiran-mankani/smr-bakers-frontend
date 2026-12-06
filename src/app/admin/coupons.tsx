@@ -6,7 +6,7 @@ import { AppText, Badge, ChipGroup, EmptyState, ErrorView, ListSkeleton, Progres
 import { Fab } from "@/features/admin/components/StatCard";
 import { useCoupons } from "@/features/admin/hooks";
 import { flattenPages } from "@/features/catalog/hooks";
-import { colors, radius, shadow, spacing } from "@/theme";
+import { colors, radius, shadow, spacing, layout, pageContainer } from "@/theme";
 import { formatDate, formatPrice } from "@/utils/format";
 import type { Coupon } from "@/types/api";
 
@@ -31,7 +31,7 @@ export default function CouponsScreen() {
         <FlatList
           data={flattenPages(q.data)}
           keyExtractor={(c) => c._id}
-          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 100, flexGrow: 1 }}
+          contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.md, paddingBottom: 100, flexGrow: 1 }}
           renderItem={({ item }) => <CouponRow coupon={item} />}
           refreshing={q.isRefetching}
           onRefresh={q.refetch}

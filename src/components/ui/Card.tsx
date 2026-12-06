@@ -12,7 +12,15 @@ export function Card({ onPress, padded = true, elevated = true, style, children,
   const base = [styles.card, padded && styles.padded, elevated ? shadow(1) : styles.flat, style];
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [...base, pressed && { opacity: 0.92 }]} {...rest}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+          ...base,
+          hovered && [styles.hover, shadow(2)],
+          pressed && { opacity: 0.92 },
+        ]}
+        {...rest}
+      >
         {children}
       </Pressable>
     );
@@ -28,7 +36,10 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   padded: { padding: spacing.lg },
-  flat: { borderWidth: 1, borderColor: colors.border },
+  flat: {},
+  hover: { borderColor: "#D9CDB4" },
 });

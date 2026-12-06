@@ -33,7 +33,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
       <View
         style={[
           styles.inputRow,
-          { borderColor, backgroundColor: focused ? colors.surface : colors.surfaceMuted },
+          { borderColor },
+          focused && !error && styles.focusRing,
           multiline && styles.multilineRow,
         ]}
       >
@@ -84,15 +85,18 @@ const styles = StyleSheet.create({
     minHeight: 50,
     borderWidth: 1.5,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.md + 2,
+    backgroundColor: colors.surface,
   },
+  focusRing: { boxShadow: "0 0 0 4px rgba(31, 42, 92, 0.10)" },
   multilineRow: { alignItems: "flex-start", paddingVertical: spacing.sm },
   input: {
     flex: 1,
     ...typography.body,
     color: colors.text,
     paddingVertical: spacing.sm,
-  },
+    outlineStyle: "none",
+  } as object,
   multilineInput: { minHeight: 88, textAlignVertical: "top" },
   helper: { marginTop: spacing.xs },
 });

@@ -6,7 +6,7 @@ import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { ContinueWithGoogle } from "@/features/auth/components/ContinueWithGoogle";
 import { useSignup } from "@/features/auth/hooks";
 import { getErrorMessage } from "@/api/client";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, layout } from "@/theme";
 import { hasErrors, passwordStrength, validate, validators, type Errors } from "@/utils/validation";
 
 const STRENGTH = [
@@ -43,7 +43,7 @@ export default function SignupScreen() {
   };
 
   return (
-    <Screen scroll background={colors.surface}>
+    <Screen scroll card maxWidth={layout.formWidth}>
       <AuthHeader icon="person-add" title="Create account" subtitle="It takes less than a minute. We'll email you a code to verify." />
 
       {!!signup.error && <Banner tone="danger" message={getErrorMessage(signup.error)} style={{ marginBottom: spacing.lg }} />}

@@ -63,7 +63,7 @@ export default function AccountScreen() {
           />
         </Card>
 
-        <SessionMenu />
+        <SessionMenu allowDelete />
 
         <View style={{ alignItems: "center", marginTop: spacing.sm }}>
           <AppText variant="caption" color={colors.textMuted}>

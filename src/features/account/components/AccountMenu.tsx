@@ -50,8 +50,9 @@ export function ProfileHeader() {
   );
 }
 
-/* Security + sign-out block shared by both roles */
-export function SessionMenu() {
+/* Security + sign-out block shared by both roles.
+   Only customers can delete their account (admins are managed on the server). */
+export function SessionMenu({ allowDelete = false }: { allowDelete?: boolean }) {
   const logout = useLogout();
   const askSignOut = (allDevices: boolean) =>
     confirm({
@@ -69,6 +70,12 @@ export function SessionMenu() {
       <ListItem icon="phone-portrait-outline" title="Sign out of all devices" onPress={() => askSignOut(true)} />
       <Divider />
       <ListItem icon="log-out-outline" title="Sign out" destructive onPress={() => askSignOut(false)} showChevron={false} />
+      {allowDelete && (
+        <>
+          <Divider />
+          <ListItem icon="trash-outline" title="Delete account" destructive onPress={() => router.push("/delete-account")} />
+        </>
+      )}
     </Card>
   );
 }

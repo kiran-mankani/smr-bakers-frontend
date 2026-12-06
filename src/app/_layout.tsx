@@ -56,6 +56,7 @@ export default function RootLayout() {
               <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
               <Stack.Screen name="profile" options={{ title: "Edit profile" }} />
               <Stack.Screen name="change-password" options={{ title: "Change password" }} />
+              <Stack.Screen name="delete-account" options={{ title: "Delete account" }} />
             </Stack.Protected>
           </Stack>
         )}

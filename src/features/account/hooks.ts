@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient, queryKeys } from "@/api/queryClient";
+import { secureStorage, STORAGE_KEYS } from "@/utils/storage";
 import { useAuthStore, useIsAuthenticated } from "@/store/authStore";
 import type { Address, AddressInput, User } from "@/types/api";
 import { accountApi, type ProfileInput } from "./api";
@@ -16,6 +17,17 @@ export const useUploadAvatar = () =>
   });
 
 export const useChangePassword = () => useMutation({ mutationFn: accountApi.changePassword });
+
+/* The server has already revoked every session, so only local state is cleared */
+export const useDeleteAccount = () =>
+  useMutation({
+    mutationFn: accountApi.deleteAccount,
+    onSuccess: async () => {
+      await secureStorage.remove(STORAGE_KEYS.pushToken);
+      await useAuthStore.getState().clearSession();
+      queryClient.clear();
+    },
+  });
 
 /* ============================ Addresses ============================ */
 

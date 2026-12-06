@@ -27,6 +27,8 @@ export const accountApi = {
   updateProfile: (body: ProfileInput) => api.put<User>("/users/profile", body),
   changePassword: (body: { oldPassword: string; newPassword: string }) =>
     api.put<{ message: string }>("/users/change-password", body),
+  deleteAccount: (body: { password?: string; confirmation: string }) =>
+    api.delete<{ message: string }>("/users/me", { data: body }),
   uploadAvatar: async (uri: string, mimeType?: string | null) => {
     const form = new FormData();
     form.append("avatar", await filePart(uri, "avatar.jpg", mimeType));

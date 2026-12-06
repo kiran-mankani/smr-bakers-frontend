@@ -1,0 +1,14 @@
+import { Stack } from "expo-router";
+import { stackScreenOptions } from "@/components/common/navigation";
+
+export default function AuthLayout() {
+  return (
+    <Stack screenOptions={{ ...stackScreenOptions, title: "", contentStyle: { backgroundColor: "#FFFFFF" } }}>
+      <Stack.Screen name="login" />
+      <Stack.Screen name="signup" />
+      <Stack.Screen name="verify-otp" />
+      <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="reset-password" />
+    </Stack>
+  );
+}

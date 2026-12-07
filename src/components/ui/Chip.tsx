@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, shadow, spacing } from "@/theme";
 import { AppText } from "./AppText";
@@ -57,7 +57,7 @@ export function ChipGroup<T extends string>({
   counts?: Partial<Record<T, number>>;
   contentStyle?: StyleProp<ViewStyle>;
 }) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const chipX = useRef(new Map<string, number>());
   const scrollX = useRef(0);
   const [viewWidth, setViewWidth] = useState(0);

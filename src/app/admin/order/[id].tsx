@@ -31,6 +31,8 @@ import { colors, spacing } from "@/theme";
 import { formatDateTime, formatPrice } from "@/utils/format";
 import { PAYMENT_METHOD_META, TRANSITION_ACTION } from "@/utils/status";
 import type { OrderStatus } from "@/types/api";
+import { adminApi } from "@/features/admin/api";
+import { isReceiptAvailable, useDownloadReceipt } from "@/features/orders/receipt";
 
 export default function AdminOrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,6 +42,7 @@ export default function AdminOrderScreen() {
   const recheck = useRecheckPayment(id);
   const saveNote = useSaveOrderNote(id);
   const deleteOrder = useDeleteOrder();
+  const receipt = useDownloadReceipt(() => adminApi.orderReceipt(id));
 
   const [cancelOpen, setCancelOpen] = useState(false);
   const [note, setNote] = useState<string>();
@@ -142,6 +145,20 @@ export default function AdminOrderScreen() {
 
       <OrderItemsCard order={order} />
       <OrderTotalsCard order={order} />
+
+      {/* Receipt PDF (also emailed to admins when the order came in) */}
+      <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+        <Ionicons name="document-text-outline" size={24} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <AppText variant="bodyBold">Receipt</AppText>
+          <AppText variant="small" muted>
+            {isReceiptAvailable(order) ? (order.orderStatus === "cancelled" ? "PDF with CANCELLED stamp" : "PDF sent to customer and admins") : "Created once the online payment arrives"}
+          </AppText>
+        </View>
+        {isReceiptAvailable(order) && (
+          <Button title="Download" icon="download-outline" size="sm" variant="secondary" fullWidth={false} loading={receipt.isPending} onPress={() => receipt.mutate()} />
+        )}
+      </Card>
 
       {/* Payment */}
       <Card style={{ gap: spacing.sm }}>

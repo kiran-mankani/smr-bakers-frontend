@@ -29,7 +29,7 @@ export default function AdminCategoriesScreen() {
         onRefresh={q.refetch}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => <CategoryRow category={section.root} onPress={() => open(section.root)} />}
-        renderItem={({ item }) => <CategoryRow category={item} child onPress={() => open(item)} />}
+        renderItem={({ item, section }) => <CategoryRow category={item} parentName={section.root.name} onPress={() => open(item)} />}
         ListEmptyComponent={<EmptyState icon="grid-outline" title="No categories" message="Create categories like Dairy, Bakery, Snacks." actionLabel="Add category" onAction={() => open()} />}
       />
       <Fab label="Add category" onPress={() => open()} />
@@ -37,13 +37,18 @@ export default function AdminCategoriesScreen() {
   );
 }
 
-function CategoryRow({ category, child, onPress }: { category: Category; child?: boolean; onPress: () => void }) {
+/* Sub-categories use the same row as top-level ones; a caption names the parent */
+function CategoryRow({ category, parentName, onPress }: { category: Category; parentName?: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, child && styles.child, pressed && { opacity: 0.85 }]}>
-      {child && <Ionicons name="return-down-forward" size={16} color={colors.textMuted} />}
-      <AppImage uri={category.image} style={child ? styles.thumbSm : styles.thumb} icon="grid-outline" />
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
+      <AppImage uri={category.image} style={styles.thumb} icon="grid-outline" />
       <View style={{ flex: 1 }}>
-        <AppText variant={child ? "body" : "bodyBold"}>{category.name}</AppText>
+        <AppText variant="bodyBold">{category.name}</AppText>
+        {!!parentName && (
+          <AppText variant="caption" color={colors.textMuted}>
+            Sub-category of {parentName}
+          </AppText>
+        )}
         <View style={{ flexDirection: "row", gap: spacing.xs, marginTop: 2 }}>
           {category.status === "inactive" && <Badge label="Hidden" color={colors.textSecondary} background={colors.surfaceMuted} />}
           {category.isFeatured && <Badge label="Featured" color={colors.accent} background={colors.accentSoft} />}
@@ -64,7 +69,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     marginTop: spacing.sm,
   },
-  child: { marginLeft: spacing.xl, marginTop: spacing.xs, backgroundColor: colors.surface },
   thumb: { width: 48, height: 48, borderRadius: radius.md },
-  thumbSm: { width: 36, height: 36, borderRadius: radius.sm },
 });

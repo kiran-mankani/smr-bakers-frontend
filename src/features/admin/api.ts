@@ -10,6 +10,7 @@ import type {
   Order,
   OrderPayment,
   OrderStatus,
+  ReceiptLink,
   Paginated,
   PaymentMethod,
   PaymentStatus,
@@ -37,6 +38,7 @@ export const adminApi = {
   /* Orders */
   orders: (params: AdminOrderQuery) => api.get<Paginated<Order>>("/admin/orders", { params: cleanParams(params) }),
   order: (id: string) => api.get<AdminOrder>(`/admin/orders/${id}`),
+  orderReceipt: (id: string) => api.get<ReceiptLink>(`/admin/orders/${id}/receipt`),
   updateStatus: (id: string, body: { status: OrderStatus; note?: string; cancelReason?: string }) =>
     api.put<Order>(`/admin/orders/${id}/status`, body),
   updatePayment: (id: string, body: { status: "paid" | "refund_pending" | "refunded"; transactionId?: string; note?: string }) =>

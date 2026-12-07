@@ -10,7 +10,9 @@ import { hasErrors, validate, validators, type Errors } from "@/utils/validation
 import type { AddressInput } from "@/types/api";
 
 const LABELS = ["Home", "Office", "Other"];
-const CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Hyderabad"];
+/* We deliver in one city only; the backend refuses addresses anywhere else */
+const DELIVERY_CITY = "Pano Akil";
+const DELIVERY_PROVINCE = "Sindh";
 
 export default function AddressFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -25,8 +27,8 @@ export default function AddressFormScreen() {
     phone: existing?.phone ?? user?.phone ?? "",
     addressLine: existing?.addressLine ?? "",
     area: existing?.area ?? "",
-    city: existing?.city ?? "",
-    province: existing?.province ?? "",
+    city: DELIVERY_CITY,
+    province: existing?.province || DELIVERY_PROVINCE,
     postalCode: existing?.postalCode ?? "",
     landmark: existing?.landmark ?? "",
     isDefault: existing?.isDefault ?? !user?.addresses?.length,
@@ -44,7 +46,6 @@ export default function AddressFormScreen() {
       fullName: [validators.required("Full name")],
       phone: [validators.required("Phone"), validators.phone],
       addressLine: [validators.required("Address")],
-      city: [validators.required("City")],
       postalCode: [(v: string) => (v && !/^\d{5}$/.test(v) ? "Postal code must be 5 digits" : undefined)],
     });
     setErrors(e as Errors<AddressInput>);
@@ -67,6 +68,13 @@ export default function AddressFormScreen() {
   return (
     <Screen scroll footer={<Button title={id ? "Save changes" : "Save address"} onPress={submit} loading={save.isPending} />}>
       {!!save.error && <Banner tone="danger" message={getErrorMessage(save.error)} style={{ marginBottom: spacing.lg }} />}
+      {!!existing && existing.city !== DELIVERY_CITY && (
+        <Banner
+          tone="warning"
+          message={`This address was in ${existing.city}. We now deliver only in ${DELIVERY_CITY}, so please update it before ordering.`}
+          style={{ marginBottom: spacing.lg }}
+        />
+      )}
 
       <View style={{ flexDirection: "row", gap: spacing.sm, marginBottom: spacing.lg }}>
         {LABELS.map((l) => (
@@ -84,14 +92,9 @@ export default function AddressFormScreen() {
         error={errors.addressLine}
         autoComplete="street-address"
       />
-      <TextField label="Area / sector (optional)" placeholder="e.g. Gulshan-e-Iqbal" value={form.area} onChangeText={set("area")} />
-      <TextField label="Nearby landmark (optional)" placeholder="e.g. Opposite City Mall" value={form.landmark} onChangeText={set("landmark")} />
-      <TextField label="City" value={form.city} onChangeText={set("city")} error={errors.city} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: -spacing.sm, marginBottom: spacing.lg }}>
-        {CITIES.map((c) => (
-          <Chip key={c} label={c} selected={form.city === c} onPress={() => set("city")(c)} />
-        ))}
-      </View>
+      <TextField label="Area / mohalla (optional)" placeholder="e.g. Station Road" value={form.area} onChangeText={set("area")} />
+      <TextField label="Nearby landmark (optional)" placeholder="e.g. Near Main Bazaar" value={form.landmark} onChangeText={set("landmark")} />
+      <TextField label="City" value={DELIVERY_CITY} editable={false} hint={`We currently deliver only in ${DELIVERY_CITY}`} />
       <View style={{ flexDirection: "row", gap: spacing.md }}>
         <View style={{ flex: 1 }}>
           <TextField label="Province (optional)" value={form.province} onChangeText={set("province")} />

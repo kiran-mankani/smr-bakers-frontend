@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { Platform, TurboModuleRegistry } from "react-native";
 import { Button } from "@/components/ui";
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "@/config/env";
 
@@ -24,6 +24,13 @@ let configured = false;
 
 const getGoogle = (): GoogleSigninModule | null => {
   if (googleModule === undefined) {
+    // Check the native side first: in Expo Go "RNGoogleSignin" isn't in the
+    // binary, and requiring the package there raises a red-screen error even
+    // inside try/catch (Metro reports module init errors before rethrowing).
+    if (!TurboModuleRegistry.get("RNGoogleSignin")) {
+      googleModule = null;
+      return null;
+    }
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       googleModule = require("@react-native-google-signin/google-signin") as GoogleSigninModule;

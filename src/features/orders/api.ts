@@ -9,6 +9,7 @@ import type {
   PaymentStatusResult,
   PlaceOrderInput,
   PlaceOrderResult,
+  ReceiptLink,
 } from "@/types/api";
 
 export const ordersApi = {
@@ -17,6 +18,7 @@ export const ordersApi = {
   list: (params: { status?: OrderStatus | ""; page?: number; limit?: number }) =>
     api.get<Paginated<Order>>("/orders", { params: cleanParams(params) }),
   get: (id: string) => api.get<Order>(`/orders/${id}`),
+  receipt: (id: string) => api.get<ReceiptLink>(`/orders/${id}/receipt`),
   cancel: (id: string, reason?: string) => api.patch<Order>(`/orders/${id}/cancel`, { reason }),
   reorder: (id: string) =>
     api.post<{ cart: Cart; skipped: { productId: string; name: string; reason: string }[] }>(`/orders/${id}/reorder`),

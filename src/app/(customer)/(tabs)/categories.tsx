@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -86,7 +86,7 @@ export default function CategoriesScreen() {
   const products = useInfiniteProducts(query);
 
   /* Keep the selected rail item in view, scrolling smoothly */
-  const railRef = useRef<ScrollView>(null);
+  const railRef = useRef<ScrollViewInstance>(null);
   const itemY = useRef(new Map<string, number>());
   useEffect(() => {
     const y = itemY.current.get(activeSection);
@@ -225,7 +225,7 @@ export default function CategoriesScreen() {
               />
             )
           }
-          ListFooterComponent={products.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.lg }} /> : null}
+          ListFooterComponent={products.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.lg }} /> : undefined}
         />
       </View>
 

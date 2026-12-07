@@ -57,7 +57,7 @@ export default function NotificationsScreen() {
       refreshing={q.isRefetching && !q.isFetchingNextPage}
       onRefresh={q.refetch}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
-      ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+      ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
       ListEmptyComponent={<EmptyState icon="notifications-outline" title="No notifications" message="Order updates and offers will appear here." />}
       renderItem={({ item: n }) => {
         const t = TYPE_ICON[n.type] ?? TYPE_ICON.system;

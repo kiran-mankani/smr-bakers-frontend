@@ -50,7 +50,7 @@ export default function AdminProductsScreen() {
               <EmptyState icon="cube-outline" title="No products" message="Add your first product to start selling." actionLabel="Add product" onAction={() => router.push("/admin/product/edit")} />
             )
           }
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
         />
       )}
 

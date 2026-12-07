@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useLocalSearchParams, usePreventRemove } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AppText, Button, LoadingView, Screen, confirm } from "@/components/ui";
 import { PaymentWebView, type GatewayResult } from "@/features/orders/components/PaymentWebView";
@@ -16,7 +16,6 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function PaymentScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
-  const navigation = useNavigation();
   const { mutate: initiate, isPending: initiating } = useInitiatePayment();
 
   // Use the gateway payload handed over by checkout, if it's for this order
@@ -27,10 +26,6 @@ export default function PaymentScreen() {
   const [request, setRequest] = useState<PaymentRequest | null>(handedOver);
   const [phase, setPhase] = useState<Phase>(handedOver ? "paying" : "starting");
   const [error, setError] = useState<string>();
-  const phaseRef = useRef(phase);
-  useEffect(() => {
-    phaseRef.current = phase;
-  }, [phase]);
 
   const requestPayment = useCallback(
     () =>
@@ -60,21 +55,15 @@ export default function PaymentScreen() {
   }, [handedOver, requestPayment]);
 
   // Confirm before leaving mid-payment
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", (e) => {
-        if (phaseRef.current !== "paying") return;
-        e.preventDefault();
-        confirm({
-          title: "Leave payment?",
-          message: "Your order is saved — you can pay later from My Orders before it expires.",
-          confirmText: "Leave",
-          cancelText: "Stay",
-          icon: "exit-outline",
-          onConfirm: () => navigation.dispatch(e.data.action),
-        });
-      }),
-    [navigation]
+  usePreventRemove(phase === "paying", ({ repeat }) =>
+    confirm({
+      title: "Leave payment?",
+      message: "Your order is saved — you can pay later from My Orders before it expires.",
+      confirmText: "Leave",
+      cancelText: "Stay",
+      icon: "exit-outline",
+      onConfirm: repeat,
+    })
   );
 
   /* Gateway says done → confirm with our backend (source of truth) */

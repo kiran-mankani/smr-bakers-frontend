@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, spacing, typography } from "@/theme";
 import { AppText } from "./AppText";
@@ -14,7 +14,7 @@ export interface TextFieldProps extends TextInputProps {
   password?: boolean;
 }
 
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
   { label, error, hint, icon, prefix, password, style, multiline, onFocus, onBlur, ...rest },
   ref
 ) {

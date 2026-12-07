@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useCanGoBack } from "expo-router";
 import { AppText, Banner, Button, Screen, TextField } from "@/components/ui";
 import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { ContinueWithGoogle } from "@/features/auth/components/ContinueWithGoogle";
@@ -12,6 +12,7 @@ import { hasErrors, validate, validators, type Errors } from "@/utils/validation
 /* Customer sign-in without a password: type an email, get a 6-digit code.
    The same screen works for new and returning customers. */
 export default function LoginScreen() {
+  const canGoBack = useCanGoBack();
   const [form, setForm] = useState({ email: "" });
   const [errors, setErrors] = useState<Errors<typeof form>>({});
   const send = useSendLoginCode();
@@ -48,7 +49,7 @@ export default function LoginScreen() {
 
       <ContinueWithGoogle />
 
-      {router.canGoBack() && (
+      {canGoBack && (
         <Button title="Continue browsing" variant="ghost" onPress={() => router.back()} style={{ marginTop: spacing.md }} />
       )}
 

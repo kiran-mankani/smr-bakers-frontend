@@ -1,11 +1,11 @@
 import { useRef } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from "react-native";
 import { AppText } from "@/components/ui";
 import { colors, radius, spacing } from "@/theme";
 
 /* 6 boxes backed by one hidden input — supports paste & SMS autofill */
 export function OtpInput({ value, onChange, length = 6 }: { value: string; onChange: (v: string) => void; length?: number }) {
-  const ref = useRef<TextInput>(null);
+  const ref = useRef<TextInputInstance>(null);
   return (
     <Pressable onPress={() => ref.current?.focus()} style={styles.row} accessibilityLabel="Verification code">
       {Array.from({ length }).map((_, i) => {

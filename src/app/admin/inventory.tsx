@@ -86,7 +86,7 @@ function LogsList() {
       refreshing={q.isRefetching && !q.isFetchingNextPage}
       onRefresh={q.refetch}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
-      ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+      ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
       ListEmptyComponent={<EmptyState icon="time-outline" title="No stock movements yet" />}
       renderItem={({ item: l }) => (
         <View style={styles.row}>

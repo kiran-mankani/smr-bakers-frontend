@@ -50,7 +50,7 @@ export default function OrdersScreen() {
               />
             )
           }
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
         />
       )}
     </View>

@@ -311,8 +311,16 @@ export interface Order {
   cancelledBy: "customer" | "admin" | "system" | "";
   cancelledAt?: string;
   deliveredAt?: string;
+  /* PDF receipt (private on Cloudinary; download through the receipt link endpoint) */
+  receipt?: { url: string; cancelled: boolean; generatedAt?: string };
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ReceiptLink {
+  url: string;
+  expiresAt: string;
+  orderNumber: string;
 }
 
 export interface AdminOrder extends Order {

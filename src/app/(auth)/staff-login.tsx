@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useCanGoBack } from "expo-router";
 import { AppText, Banner, Button, Screen, TextField } from "@/components/ui";
 import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { useLogin, useResendOtp } from "@/features/auth/hooks";
@@ -10,6 +10,7 @@ import { hasErrors, validate, validators, type Errors } from "@/utils/validation
 
 /* Email + password sign-in for staff (admin) accounts */
 export default function StaffLoginScreen() {
+  const canGoBack = useCanGoBack();
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors<typeof form>>({});
   const login = useLogin();
@@ -83,7 +84,7 @@ export default function StaffLoginScreen() {
       <Button title="Sign in" size="lg" onPress={submit} loading={login.isPending} />
 
 
-      {router.canGoBack() && (
+      {canGoBack && (
         <Button title="Continue browsing" variant="ghost" onPress={() => router.back()} style={{ marginTop: spacing.md }} />
       )}
     </Screen>

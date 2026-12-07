@@ -17,6 +17,10 @@ import {
 } from "@/components/ui";
 import { AddressBlock, OrderItemsCard, OrderProgress, OrderTotalsCard } from "@/features/orders/components/OrderDetailBlocks";
 import { useCancelOrder, useOrder, useReorder } from "@/features/orders/hooks";
+import { ReceiptCard } from "@/features/orders/components/ReceiptCard";
+import { isReceiptAvailable, useDownloadReceipt } from "@/features/orders/receipt";
+import { ordersApi } from "@/features/orders/api";
+import { useCurrentUser } from "@/store/authStore";
 import { getErrorMessage } from "@/api/client";
 import { colors, spacing } from "@/theme";
 import { formatDateTime } from "@/utils/format";
@@ -28,6 +32,8 @@ export default function OrderDetailScreen() {
   const cancel = useCancelOrder(id);
   const reorder = useReorder();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const user = useCurrentUser();
+  const receipt = useDownloadReceipt(() => ordersApi.receipt(id));
 
   if (isLoading) return <LoadingView />;
   if (error || !order) return <ErrorView error={error} onRetry={refetch} />;
@@ -63,6 +69,17 @@ export default function OrderDetailScreen() {
             Thank you for shopping with us. We’ll notify you as your order moves along.
           </AppText>
         </Card>
+      )}
+
+      {/* Just placed: show the full receipt right away */}
+      {placed === "1" && (
+        <ReceiptCard
+          order={order}
+          customer={user}
+          available={isReceiptAvailable(order)}
+          downloading={receipt.isPending}
+          onDownload={() => receipt.mutate()}
+        />
       )}
 
       <Card style={{ gap: spacing.sm }}>
@@ -135,6 +152,25 @@ export default function OrderDetailScreen() {
       </Card>
 
       <OrderTotalsCard order={order} />
+
+      {placed !== "1" && (
+        <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          <Ionicons name="document-text-outline" size={24} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <AppText variant="bodyBold">Receipt</AppText>
+            <AppText variant="small" muted>
+              {isReceiptAvailable(order)
+                ? order.orderStatus === "cancelled"
+                  ? "PDF marked as cancelled"
+                  : "PDF with your items, discounts and total"
+                : "Ready once the payment is complete"}
+            </AppText>
+          </View>
+          {isReceiptAvailable(order) && (
+            <Button title="Download" icon="download-outline" size="sm" variant="secondary" fullWidth={false} loading={receipt.isPending} onPress={() => receipt.mutate()} />
+          )}
+        </Card>
+      )}
 
       <View style={{ gap: spacing.md, marginTop: spacing.sm }}>
         {canReorder && <Button title="Order again" icon="repeat" variant="secondary" onPress={doReorder} loading={reorder.isPending} />}

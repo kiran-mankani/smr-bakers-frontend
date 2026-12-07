@@ -39,7 +39,7 @@ export default function CustomersScreen() {
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
           ListEmptyComponent={q.isLoading ? <ListSkeleton /> : <EmptyState icon="people-outline" title="No customers found" />}
           renderItem={({ item: u }) => (
             <Pressable onPress={() => router.push(`/admin/customer/${u._id}`)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
@@ -49,6 +49,11 @@ export default function CustomersScreen() {
                 <AppText variant="small" muted numberOfLines={1}>
                   {u.email}
                 </AppText>
+                {!!u.phone && (
+                  <AppText variant="small" muted numberOfLines={1}>
+                    {u.phone}
+                  </AppText>
+                )}
                 <AppText variant="caption" color={colors.textMuted}>
                   Joined {formatDate(u.createdAt)}
                 </AppText>

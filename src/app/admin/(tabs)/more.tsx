@@ -1,6 +1,8 @@
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MenuButton } from "@/components/common/MenuDrawer";
+import { useIsWide } from "@/components/common/SideTabBar";
 import { AppText, Card, Divider, ListItem } from "@/components/ui";
 import { ProfileHeader, SessionMenu } from "@/features/account/components/AccountMenu";
 import { useDashboard } from "@/features/admin/hooks";
@@ -8,12 +10,16 @@ import { colors, spacing, layout, pageContainer } from "@/theme";
 
 export default function AdminMoreScreen() {
   const totals = useDashboard().data?.totals;
+  const wide = useIsWide();
   const stockAlerts = (totals?.lowStockProducts ?? 0) + (totals?.outOfStockProducts ?? 0);
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ ...pageContainer(layout.readableWidth), padding: spacing.lg, gap: spacing.lg }}>
-        <AppText variant="h1">Manage store</AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          {!wide && <MenuButton />}
+          <AppText variant="h1">Manage store</AppText>
+        </View>
         <Card>
           <ProfileHeader />
         </Card>

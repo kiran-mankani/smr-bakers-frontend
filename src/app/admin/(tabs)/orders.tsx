@@ -59,7 +59,7 @@ export default function AdminOrdersScreen() {
               <AppText variant="small" muted>
                 {total} order{total === 1 ? "" : "s"}
               </AppText>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => <OrderCard order={item} showCustomer onPress={() => router.push(`/admin/order/${item._id}`)} />}
           refreshing={q.isRefetching && !q.isFetchingNextPage}
@@ -67,7 +67,7 @@ export default function AdminOrdersScreen() {
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
           onEndReachedThreshold={0.4}
           ListEmptyComponent={q.isLoading ? <ListSkeleton /> : <EmptyState icon="receipt-outline" title="No orders found" message="Try a different filter or search." />}
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
         />
       )}
     </View>

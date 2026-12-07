@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, type HostInstance } from "react-native";
 import { GOOGLE_WEB_CLIENT_ID } from "@/config/env";
 import { colors } from "@/theme";
 import type { GoogleSignInButtonProps } from "./GoogleSignInButton";
@@ -45,7 +45,7 @@ const loadGsi = () =>
   }));
 
 export function GoogleSignInButton({ onIdToken, onError, loading }: GoogleSignInButtonProps) {
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<HostInstance>(null);
   const [width, setWidth] = useState(0);
 
   // Keep the latest callbacks without re-rendering the Google button

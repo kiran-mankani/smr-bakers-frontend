@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -12,6 +13,32 @@ export function CartLineItem({ line, issue }: { line: CartLine; issue?: CartIssu
   const update = useUpdateCartItem();
   const remove = useRemoveCartItem();
   const busy = update.isPending || remove.isPending;
+
+  /* Show the new quantity at once and save it in the background.
+     Quick taps are combined into one request; if saving fails, the
+     server's quantity comes back (and the error toast explains why). */
+  const [pendingQty, setPendingQty] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef<number | null>(null);
+  const qty = pendingQty ?? line.quantity;
+
+  const changeQty = (q: number) => {
+    setPendingQty(q);
+    latest.current = q;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      update.mutate(
+        { productId: line.productId, quantity: q },
+        // Only clear if no newer tap is waiting to be saved
+        { onSettled: () => latest.current === q && !timer.current && setPendingQty(null) }
+      );
+    }, 400);
+  };
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
   const maxQty = Math.min(line.stock, line.maxOrderQuantity);
   const max = Math.max(1, maxQty);
 
@@ -49,9 +76,9 @@ export function CartLineItem({ line, issue }: { line: CartLine; issue?: CartIssu
         <View style={styles.bottom}>
           <View style={{ flex: 1 }}>
             <PriceTag price={line.price} finalPrice={line.finalPrice} size="sm" />
-            {line.quantity > 1 && !blocked && (
+            {qty > 1 && !blocked && (
               <AppText variant="caption" color={colors.textMuted}>
-                Total {formatPrice(line.lineTotal)}
+                Total {formatPrice(pendingQty === null ? line.lineTotal : line.finalPrice * qty)}
               </AppText>
             )}
           </View>
@@ -68,10 +95,10 @@ export function CartLineItem({ line, issue }: { line: CartLine; issue?: CartIssu
           ) : (
             <QuantityStepper
               size="sm"
-              value={line.quantity}
+              value={qty}
               max={max}
-              loading={busy}
-              onChange={(q) => update.mutate({ productId: line.productId, quantity: q })}
+              loading={remove.isPending}
+              onChange={changeQty}
               onRemove={() => remove.mutate(line.productId)}
             />
           )}

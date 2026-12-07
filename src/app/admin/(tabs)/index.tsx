@@ -3,6 +3,8 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-n
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppImage, AppText, Card, Divider, ErrorView, IconButton, ListSkeleton, OrderStatusBadge, SectionHeader, Skeleton } from "@/components/ui";
+import { MenuButton } from "@/components/common/MenuDrawer";
+import { useIsWide } from "@/components/common/SideTabBar";
 import { AlertRow, StatCard } from "@/features/admin/components/StatCard";
 import { SalesChart } from "@/features/admin/components/SalesChart";
 import { useDashboard, useSalesReport } from "@/features/admin/hooks";
@@ -18,6 +20,7 @@ const PIPELINE: OrderStatus[] = ["pending", "confirmed", "packed", "out_for_deli
 
 export default function AdminDashboard() {
   const user = useCurrentUser();
+  const wide = useIsWide();
   const unread = useUnreadCount();
   const dash = useDashboard();
   const [range] = useState(() => ({ from: new Date(Date.now() - 13 * 86400000).toISOString().slice(0, 10) }));
@@ -39,6 +42,7 @@ export default function AdminDashboard() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />}
       >
         <View style={styles.header}>
+          {!wide && <MenuButton />}
           <View style={{ flex: 1 }}>
             <AppText variant="small" muted>
               {greeting()}, {user?.name.split(" ")[0]}

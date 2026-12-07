@@ -35,7 +35,7 @@ export default function AdminReviewsScreen() {
           refreshing={q.isRefetching && !q.isFetchingNextPage}
           onRefresh={q.refetch}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
           ListEmptyComponent={q.isLoading ? <ListSkeleton /> : <EmptyState icon="star-outline" title="No reviews" />}
           renderItem={({ item: r }) => {
             const product = typeof r.productId === "object" ? r.productId : null;

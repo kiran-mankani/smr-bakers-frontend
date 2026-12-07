@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, usePathname, type Href } from "expo-router";
 import { BottomTabBar, type BottomTabBarProps } from "expo-router/tabs";
 import { AppText, confirm } from "@/components/ui";
 import { useLogout } from "@/features/auth/hooks";
@@ -21,7 +21,17 @@ const EXPANDED = 240;
 const AUTO_OPEN_WIDTH = 1100;
 const COLLAPSED = 76;
 
-type Brand = { title: string; subtitle: string; searchPath?: string };
+type IconName = keyof typeof Ionicons.glyphMap;
+/* Extra sidebar entries for screens that aren't tabs (e.g. admin Categories) */
+type SideLink = {
+  label: string;
+  icon: IconName;
+  activeIcon?: IconName;
+  href: string;
+  /* Tab route name to place this link under; omitted = after all tabs */
+  after?: string;
+};
+type Brand = { title: string; subtitle: string; searchPath?: string; links?: SideLink[] };
 
 /* Pass as `tabBar` on a <Tabs> navigator */
 export const responsiveTabBar = (brand: Brand) =>
@@ -30,11 +40,26 @@ export const responsiveTabBar = (brand: Brand) =>
     return wide ? <SideTabBar {...props} brand={brand} /> : <BottomTabBar {...props} />;
   };
 
-function SideTabBar({ state, descriptors, navigation, insets, brand }: BottomTabBarProps & { brand: Brand }) {
+function SideTabBar({ state, descriptors, emitter, navigateToTab, insets, brand }: BottomTabBarProps & { brand: Brand }) {
   const { width } = useWindowDimensions();
   const [open, setOpen] = useState(width >= AUTO_OPEN_WIDTH);
   const isAuthed = useIsAuthenticated();
   const logout = useLogout();
+  const pathname = usePathname();
+
+  const renderLink = (link: SideLink) => {
+    const active = pathname.startsWith(link.href);
+    return (
+      <Row
+        key={link.href}
+        open={open}
+        active={active}
+        label={link.label}
+        onPress={() => router.navigate(link.href as Href)}
+        icon={<Ionicons name={active ? (link.activeIcon ?? link.icon) : link.icon} size={20} color={active ? colors.textInverse : colors.textSecondary} />}
+      />
+    );
+  };
 
   const signOut = () =>
     confirm({
@@ -96,11 +121,11 @@ function SideTabBar({ state, descriptors, navigation, insets, brand }: BottomTab
             const color = focused ? colors.textInverse : colors.textSecondary;
 
             const onPress = () => {
-              const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+              const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
             };
 
-            return (
+            return [
               <Row
                 key={route.key}
                 open={open}
@@ -109,9 +134,11 @@ function SideTabBar({ state, descriptors, navigation, insets, brand }: BottomTab
                 badge={options.tabBarBadge}
                 onPress={onPress}
                 icon={options.tabBarIcon?.({ focused, color, size: 20 })}
-              />
-            );
+              />,
+              ...(brand.links?.filter((l) => l.after === route.name).map(renderLink) ?? []),
+            ];
           })}
+          {brand.links?.filter((l) => !l.after).map(renderLink)}
         </View>
 
         {/* Footer */}

@@ -82,7 +82,7 @@ export default function ProductsScreen() {
                 {total} product{total === 1 ? "" : "s"}
                 {debounced ? ` for "${debounced}"` : ""}
               </AppText>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => <ProductCard product={item} variant="row" />}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
@@ -100,7 +100,7 @@ export default function ProductsScreen() {
               />
             )
           }
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.lg }} /> : null}
+          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.lg }} /> : undefined}
         />
       )}
 

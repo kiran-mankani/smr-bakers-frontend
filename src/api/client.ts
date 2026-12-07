@@ -1,5 +1,6 @@
 import axios, { create, isAxiosError, AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from "@/config/env";
+import { toast } from "@/components/ui/Toast";
 import { useAuthStore } from "@/store/authStore";
 import type { ApiEnvelope } from "@/types/api";
 
@@ -92,7 +93,9 @@ http.interceptors.response.use(
 
     // Blocked account → end the session everywhere
     if (status === 403 && /blocked/i.test(error.response?.data?.message ?? "")) {
+      const wasSignedIn = useAuthStore.getState().status === "authenticated";
       await useAuthStore.getState().clearSession();
+      if (wasSignedIn) toast.error("Your account has been blocked. Please contact support.");
     }
 
     return Promise.reject(toApiError(error));

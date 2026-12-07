@@ -84,7 +84,7 @@ export default function AddressesScreen() {
             <AppText variant="small" muted align="center">
               You can save up to {MAX_ADDRESSES} addresses.
             </AppText>
-          ) : null
+          ) : undefined
         }
       />
       {list.length < MAX_ADDRESSES && (

@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { AppText, confirm } from "@/components/ui";
 import { BrandMark } from "@/components/common/BrandMark";
 import { useLogout } from "@/features/auth/hooks";
+import { useDashboard } from "@/features/admin/hooks";
 import { useCartCount, useWishlist } from "@/features/cart/hooks";
 import { useUnreadCount } from "@/features/notifications/hooks";
 import { useIsAuthenticated } from "@/store/authStore";
@@ -14,8 +15,9 @@ import { SHOW_SCROLLBAR } from "@/hooks/useProductGrid";
 import { colors, radius, spacing } from "@/theme";
 
 /* =====================================================================
-   Hamburger menu + slide-in sidebar (customer side).
-   <MenuButton /> goes in a header; <MenuDrawer /> is mounted once.
+   Hamburger menu + slide-in sidebar (customer and admin sides).
+   <MenuButton /> goes in a header; <MenuDrawer /> is mounted once
+   per area (variant="admin" in the admin panel).
    It only navigates to existing screens — no new behaviour.
    ===================================================================== */
 
@@ -47,7 +49,7 @@ export function MenuButton({ size = 40 }: { size?: number }) {
   );
 }
 
-export function MenuDrawer() {
+export function MenuDrawer({ variant = "customer" }: { variant?: "customer" | "admin" }) {
   const open = useMenuStore((s) => s.open);
   const setOpen = useMenuStore((s) => s.setOpen);
   const { width: screenWidth } = useWindowDimensions();
@@ -90,7 +92,7 @@ export function MenuDrawer() {
           { transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-width - 20, 0] }) }] },
         ]}
       >
-        <DrawerContent go={go} close={close} />
+        {variant === "admin" ? <AdminDrawerContent go={go} close={close} /> : <DrawerContent go={go} close={close} />}
       </Animated.View>
     </Modal>
   );
@@ -155,6 +157,65 @@ function DrawerContent({ go, close }: { go: (href: Href) => void; close: () => v
         ) : (
           <Item icon="log-in-outline" label="Sign in" onPress={() => go("/login")} />
         )}
+      </View>
+    </>
+  );
+}
+
+function AdminDrawerContent({ go, close }: { go: (href: Href) => void; close: () => void }) {
+  const totals = useDashboard().data?.totals;
+  const unread = useUnreadCount();
+  const logout = useLogout();
+  const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const at = (path: string) => (path === "/admin" ? pathname === "/admin" : pathname.startsWith(path));
+  const stockAlerts = (totals?.lowStockProducts ?? 0) + (totals?.outOfStockProducts ?? 0);
+
+  const signOut = () => {
+    close();
+    confirm({
+      title: "Sign out?",
+      message: "You can sign back in any time.",
+      confirmText: "Sign out",
+      icon: "log-out-outline",
+      onConfirm: () => logout.mutate({ allDevices: false }),
+    });
+  };
+
+  return (
+    <>
+      <View style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}>
+        <View style={styles.head}>
+          <BrandMark size={40} inverse subtitle="Admin panel" />
+          <Pressable onPress={close} hitSlop={8} style={styles.closeBtn} accessibilityLabel="Close menu">
+            <Ionicons name="close" size={20} color={colors.textInverse} />
+          </Pressable>
+        </View>
+      </View>
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: spacing.lg }} showsVerticalScrollIndicator={SHOW_SCROLLBAR}>
+        <View style={styles.section}>
+          <Item icon="speedometer-outline" label="Dashboard" active={at("/admin")} onPress={() => go("/admin")} />
+          <Item icon="receipt-outline" label="Orders" active={at("/admin/orders")} badge={totals?.orderCounts.pending} onPress={() => go("/admin/orders")} />
+          <Item icon="cube-outline" label="Products" active={at("/admin/products")} onPress={() => go("/admin/products")} />
+          <Item icon="grid-outline" label="Categories" active={at("/admin/categor")} onPress={() => go("/admin/categories")} />
+        </View>
+        <AppText variant="caption" color={colors.textMuted} style={styles.groupLabel}>
+          MANAGE
+        </AppText>
+        <View style={styles.section}>
+          <Item icon="layers-outline" label="Inventory" active={at("/admin/inventory")} badge={stockAlerts} onPress={() => go("/admin/inventory")} />
+          <Item icon="pricetags-outline" label="Coupons" active={at("/admin/coupon")} onPress={() => go("/admin/coupons")} />
+          <Item icon="people-outline" label="Customers" active={at("/admin/customer")} onPress={() => go("/admin/customers")} />
+          <Item icon="star-outline" label="Reviews" active={at("/admin/reviews")} onPress={() => go("/admin/reviews")} />
+          <Item icon="megaphone-outline" label="Send notification" active={at("/admin/broadcast")} onPress={() => go("/admin/broadcast")} />
+          <Item icon="notifications-outline" label="My notifications" active={at("/notifications")} badge={unread} onPress={() => go("/notifications")} />
+          <Item icon="apps-outline" label="More settings" active={at("/admin/more")} onPress={() => go("/admin/more")} />
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <Item icon="log-out-outline" label="Sign out" danger onPress={signOut} />
       </View>
     </>
   );
@@ -249,6 +310,12 @@ const styles = StyleSheet.create({
   section: {
     paddingHorizontal: spacing.sm,
     paddingTop: spacing.sm,
+  },
+  groupLabel: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    fontWeight: "700",
+    letterSpacing: 0.8,
   },
   item: {
     flexDirection: "row",
